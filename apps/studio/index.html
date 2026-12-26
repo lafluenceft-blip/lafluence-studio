@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/favicon-64.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>LAFLUENCE VIDEO STUDIO · Browser Video &amp; Caption Editor</title>
+    <meta name="application-name" content="LAFLUENCE VIDEO STUDIO" />
+    <meta name="description" content="LAFLUENCE VIDEO STUDIO — edit short-form videos in your browser with animated captions, Whisper transcription, B-roll, graphics, and MP4 export." />
+    <meta name="theme-color" content="#09070F" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FAF9FD" media="(prefers-color-scheme: light)" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('tscaps:theme');
+          var theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (_) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+    <style>
+      .app-boot-splash {
+        position: fixed;
+        inset: 0;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        background: rgb(9, 7, 15);
+        color: rgb(247, 245, 252);
+      }
+      [data-theme="light"] .app-boot-splash {
+        background: rgb(250, 249, 253);
+        color: rgb(22, 14, 40);
+      }
+      .app-boot-splash__mark {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .app-boot-splash__logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        object-fit: contain;
+        background: #000000;
+        box-shadow: 0 0 24px rgba(124, 58, 237, 0.35);
+      }
+      .app-boot-splash__text {
+        display: inline-flex;
+        flex-direction: column;
+        line-height: 1.05;
+      }
+      .app-boot-splash__brand {
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        font-size: 1.25rem;
+      }
+      .app-boot-splash__sub {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        font-size: 0.68rem;
+        color: rgb(147, 84, 248);
+        margin-top: 0.2rem;
+      }
+      [data-theme="light"] .app-boot-splash__sub {
+        color: rgb(109, 40, 217);
+      }
+      .app-boot-splash__dot {
+        color: rgb(168, 85, 247);
+        animation: app-boot-splash-dot-blink 1.4s ease-in-out infinite;
+      }
+      @keyframes app-boot-splash-dot-blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.25; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-boot-splash" role="status" aria-label="Loading LAFLUENCE VIDEO STUDIO">
+        <span class="app-boot-splash__mark">
+          <img class="app-boot-splash__logo" src="/lafluence-mark.png" alt="LAFLUENCE" width="44" height="44" />
+          <span class="app-boot-splash__text">
+            <span class="app-boot-splash__brand">LAFLUENCE</span>
+            <span class="app-boot-splash__sub">
+              <span>VIDEO STUDIO</span>
+              <span class="app-boot-splash__dot" aria-hidden="true">●</span>
+            </span>
+          </span>
+        </span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

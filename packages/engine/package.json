@@ -1,0 +1,80 @@
+{
+  "name": "@tscaps/engine",
+  "version": "0.9.0",
+  "description": "Edit short videos in the browser: animated CSS captions, b-roll and picture layers, music and sound effects, colour grade, reframing and cuts, exported frame by frame with no server.",
+  "keywords": [
+    "subtitles",
+    "captions",
+    "video",
+    "video-editing",
+    "b-roll",
+    "audio-mixing",
+    "browser",
+    "whisper",
+    "transcription",
+    "webcodecs",
+    "mediabunny",
+    "ffmpeg-alternative"
+  ],
+  "private": false,
+  "license": "MIT",
+  "author": "Franco Zanardi",
+  "homepage": "https://github.com/francozanardi/tscaps/tree/main/packages/engine#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/francozanardi/tscaps.git",
+    "directory": "packages/engine"
+  },
+  "bugs": {
+    "url": "https://github.com/francozanardi/tscaps/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./advanced": {
+      "types": "./dist/advanced.d.ts",
+      "import": "./dist/advanced.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch & tsc-alias -p tsconfig.build.json --watch",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "prepublishOnly": "pnpm typecheck && pnpm lint && pnpm build"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
+    "bidi-js": "^1.0.3",
+    "mediabunny": "^1.66.0"
+  },
+  "peerDependencies": {
+    "onnxruntime-web": "^1.27.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "^1.63.0",
+    "eslint": "10.8.1",
+    "globals": "17.5.0",
+    "tsc-alias": "^1.8.10",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.58.1",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,0 +1,12 @@
+export type { SubtitleStyle } from '@modules/rendering/SubtitleFrameRenderer';
+export { VERTICAL_ALIGNS } from '@modules/rendering/types/AlignmentConfig';
+export type { AlignmentConfig, HorizontalAlign, VerticalAlign } from '@modules/rendering/types/AlignmentConfig';
+export type { BoxEdges } from '@modules/rendering/types/BoxEdges';
+export { CaptionBlendMode } from '@modules/rendering/types/CaptionBlendMode';
+export { CaptionLayer } from '@modules/rendering/types/CaptionLayer';
+export { CaptionStacking } from '@modules/rendering/types/CaptionStacking';
+export type { DecorationPlacementSide } from '@modules/rendering/types/DecorationPlacementSide';
+export { ElementRenderOverrides } from '@modules/rendering/types/ElementRenderOverrides';
+export type { InlineStyleMap } from '@modules/rendering/types/InlineStyleMap';
+export type { RenderingConfig, VideoFrameRequirement } from '@modules/rendering/types/RenderingConfig';
+export type { ScopedRenderOverride } from '@modules/rendering/types/ScopedRenderOverride';
