@@ -356,7 +356,7 @@ export function AppErrorMessage({ error, isMobile = false }: AppErrorMessageProp
   const unreadableFrom = useUnreadableVideoPosition(error);
   const originalFromServer = useOriginalVideoComesFromServer();
   switch (error.name) {
-    case 'UnknownAppError':                  return <GenericFailureBody isMobile={isMobile} />;
+    case 'UnknownAppError':                  return <GenericFailureBody error={error} isMobile={isMobile} />;
     case 'ProjectSaveFailedError':           return <ProjectSaveFailedBody reason={reason} />;
     case 'ProjectVideoStoreFailedError':     return <ProjectVideoStoreFailedBody error={error as ProjectVideoStoreFailedError} reason={reason} />;
     case 'ExportFailedError':                return <ExportFailedBody isMobile={isMobile} reason={reason} unreadableFrom={unreadableFrom} />;
@@ -966,12 +966,21 @@ function SubtitleFileReadFailedBody(): ReactElement {
 }
 
 
-function GenericFailureBody({ isMobile }: { isMobile: boolean }): ReactElement {
+function describeUnknownCause(cause: unknown): string | undefined {
+  if (cause === undefined || cause === null) return undefined;
+  const raw = cause instanceof Error ? cause.message || cause.name : String(cause);
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  return `Details: ${trimmed.length > 200 ? `${trimmed.slice(0, 197)}…` : trimmed}`;
+}
+
+function GenericFailureBody({ error, isMobile }: { error: AppError; isMobile: boolean }): ReactElement {
   const fallbackBullets = useEngineFallbackBullets(isMobile);
   return (
     <ErrorBody
       lead="An unexpected error happened."
       bullets={['Reload the page and start again.', ...fallbackBullets]}
+      details={describeUnknownCause(error.cause)}
     />
   );
 }

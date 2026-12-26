@@ -151,7 +151,7 @@ export function AppDialog({
   );
 }
 
-/** Right-aligned footer slot for action buttons. */
+/** Right-aligned footer slot for action buttons. Wraps cleanly on narrow mobile viewports. */
 export function AppDialogActions({ children }: { children: ReactNode }) {
-  return <div className="flex justify-end gap-2 pt-1">{children}</div>;
+  return <div className="flex flex-wrap items-center justify-end gap-2 pt-1">{children}</div>;
 }

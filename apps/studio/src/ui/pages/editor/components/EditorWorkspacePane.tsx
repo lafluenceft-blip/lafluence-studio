@@ -36,7 +36,7 @@ interface EditorWorkspacePaneProps {
 }
 
 const MODE_TABS_LIST_CLASS =
-  'flex flex-row items-center gap-1 p-1 bg-surface-1 border border-edge-subtle rounded-md shrink-0';
+  'flex flex-row items-center gap-1 p-1 bg-surface-1 border border-edge-subtle rounded-md shrink-0 overflow-x-auto thin-scroll';
 
 const MODE_TAB_BASE_CLASS =
   'inline-flex items-center justify-center gap-2 rounded-sm bg-transparent border-none cursor-pointer '

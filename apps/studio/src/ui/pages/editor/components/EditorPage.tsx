@@ -325,9 +325,8 @@ export function EditorPage({
       />
     ) },
   ];
-  // A phone keeps the editor to the captions: the Video and Timeline modes need the room a desktop gives them, and
-  // without a second mode the pane drops its mode strip too.
-  const workspaceModes = isMobile ? allWorkspaceModes.filter((m) => m.id === 'captions') : allWorkspaceModes;
+  // Keep all editor modes (Captions, Video, Timeline) available on mobile too.
+  const workspaceModes = allWorkspaceModes;
 
   const reviewing = layout === 'review';
   const sidebar = reviewing ? (

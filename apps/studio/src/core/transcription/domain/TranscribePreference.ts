@@ -19,3 +19,12 @@ export const DEFAULT_TRANSCRIBE_PREFERENCE: TranscribePreference = {
   backend: 'wasm',
   model: 'base',
 };
+
+/**
+ * Lighter default for mobile browsers: `tiny` (~40 MB) dramatically lowers
+ * download time and WASM heap pressure compared to `base` (~75 MB).
+ */
+export const MOBILE_DEFAULT_TRANSCRIBE_PREFERENCE: TranscribePreference = {
+  backend: 'wasm',
+  model: 'tiny',
+};

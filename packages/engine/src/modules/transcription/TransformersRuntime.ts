@@ -101,13 +101,19 @@ export class TransformersRuntime {
    * Raises the WASM thread count above ORT's built-in ceiling when the
    * runtime supports it. ORT locks the count to 1 without cross-origin
    * isolation, and even with isolation its own default caps at 4 no matter
-   * the machine — Whisper's encoder scales past that. On a WebGPU run this
-   * has no effect; the WASM backend is not touched.
+   * the machine — Whisper's encoder scales past that. On mobile browsers
+   * spawning up to 8 WASM threads easily exhausts per-tab memory, so cap
+   * mobile runs at 2 threads. On a WebGPU run this has no effect; the
+   * WASM backend is not touched.
    */
   private configureWasmThreading(env: typeof Transformers.env): void {
     if (typeof self === 'undefined' || !self.crossOriginIsolated) return;
     const wasm = env.backends.onnx.wasm;
     if (!wasm) return;
-    wasm.numThreads = Math.min(navigator.hardwareConcurrency || 4, 8);
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent || '',
+    );
+    const maxThreads = isMobile ? 2 : 8;
+    wasm.numThreads = Math.min(navigator.hardwareConcurrency || (isMobile ? 2 : 4), maxThreads);
   }
 }

@@ -14,6 +14,11 @@ import { ApplyTimeTagWriter } from '@core/apply-time-rules/services/ApplyTimeTag
 import { TagConditionParser } from '@tscaps/engine';
 import type { LocalStorageClient } from '@core/_shared/infrastructure/LocalStorageClient';
 import { LocalStorageTranscribePreferenceRepository } from '@core/transcription/infrastructure/repositories/LocalStorageTranscribePreferenceRepository';
+import {
+  DEFAULT_TRANSCRIBE_PREFERENCE,
+  MOBILE_DEFAULT_TRANSCRIBE_PREFERENCE,
+} from '@core/transcription/domain/TranscribePreference';
+import { UserAgentInspector } from '@shared/browser';
 import type { TemplateRepository } from '@core/templates/domain/TemplateRepository';
 import { InitializeAction } from '@core/editor/actions/InitializeAction';
 import type { EngineModule } from '@bootstrap/wiring/engine';
@@ -42,8 +47,12 @@ export type EditorModule = ReturnType<typeof bootEditor>;
  * surface actions can be wired.
  */
 export function bootEditorStore(deps: EditorStoreDependencies) {
+  const defaultPreference = new UserAgentInspector().isMobile()
+    ? MOBILE_DEFAULT_TRANSCRIBE_PREFERENCE
+    : DEFAULT_TRANSCRIBE_PREFERENCE;
   const transcribePreferenceRepository = new LocalStorageTranscribePreferenceRepository(
     deps.localStorageClient,
+    defaultPreference,
   );
   const store = new EditorStore(transcribePreferenceRepository.load());
   return { store, transcribePreferenceRepository };
