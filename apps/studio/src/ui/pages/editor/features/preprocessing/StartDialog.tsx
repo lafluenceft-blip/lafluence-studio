@@ -94,6 +94,17 @@ interface StartDialogProps {
  * form with extra fields (e.g. a multi-speaker toggle), extra notices
  * (e.g. a duration cap warning), or a custom action row.
  */
+type TeluguCaptionMode = 'english' | 'tenglish';
+
+const TELUGU_MODE_BTN_BASE =
+  'flex flex-col items-start gap-0.5 rounded-sm border px-3 py-2 text-left cursor-pointer ' +
+  'transition-[border-color,background-color,color] duration-quick ease-standard ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40';
+const TELUGU_MODE_BTN_ACTIVE =
+  `${TELUGU_MODE_BTN_BASE} border-accent bg-accent/15 text-fg-primary`;
+const TELUGU_MODE_BTN_IDLE =
+  `${TELUGU_MODE_BTN_BASE} border-edge-subtle bg-surface-1 text-fg-secondary hover:bg-surface-3`;
+
 export function StartDialog({
   open,
   preference,
@@ -117,6 +128,7 @@ export function StartDialog({
   onLanguagePicked,
 }: StartDialogProps) {
   const [language, setLanguage] = useState<string>(allowAutoDetect ? AUTO_DETECT_LANGUAGE_VALUE : '');
+  const [teluguMode, setTeluguMode] = useState<TeluguCaptionMode>('english');
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [languageError, setLanguageError] = useState<string | null>(null);
   const [subtitleFile, setSubtitleFile] = useState<SubtitleFile | null>(null);
@@ -157,13 +169,20 @@ export function StartDialog({
       return;
     }
     const isExplicit = language !== '' && language !== AUTO_DETECT_LANGUAGE_VALUE;
-    const transcriber: TranscriberOptions = isExplicit ? { language } : {};
+    const isTelugu = inBrowserTranscription && language === 'te';
+    const transcriber: TranscriberOptions = isExplicit
+      ? {
+          language,
+          ...(isTelugu && teluguMode === 'english' ? { task: 'translate' as const } : {}),
+        }
+      : {};
     const picked = isExplicit ? languages.find((l) => l.code === language) : undefined;
     if (picked !== undefined) onLanguagePicked?.(picked);
     return preprocessVideo.execute({
       transcriber,
       multipleSpeakers: false,
       ...(picked ? { language: picked } : {}),
+      ...(isTelugu && teluguMode === 'tenglish' ? { transliterateToTenglish: true } : {}),
     });
   };
 
@@ -203,6 +222,36 @@ export function StartDialog({
             placeholder="Select a language"
             errorMessage={languageError ?? undefined}
           />
+
+          {inBrowserTranscription && language === 'te' && (
+            <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="Telugu caption style">
+              <span className="text-xs font-medium text-fg-secondary">Telugu output mode</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={teluguMode === 'english'}
+                  className={teluguMode === 'english' ? TELUGU_MODE_BTN_ACTIVE : TELUGU_MODE_BTN_IDLE}
+                  onClick={() => setTeluguMode('english')}
+                  data-testid="telugu-mode-english"
+                >
+                  <span className="text-xs font-semibold">Telugu → English</span>
+                  <span className="text-2xs text-fg-muted">Full English translation</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={teluguMode === 'tenglish'}
+                  className={teluguMode === 'tenglish' ? TELUGU_MODE_BTN_ACTIVE : TELUGU_MODE_BTN_IDLE}
+                  onClick={() => setTeluguMode('tenglish')}
+                  data-testid="telugu-mode-tenglish"
+                >
+                  <span className="text-xs font-semibold">Full Tenglish</span>
+                  <span className="text-2xs text-fg-muted">Telugu words in English letters</span>
+                </button>
+              </div>
+            </div>
+          )}
 
           {extraFields}
         </>

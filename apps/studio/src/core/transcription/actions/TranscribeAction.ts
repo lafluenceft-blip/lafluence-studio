@@ -16,6 +16,7 @@ import { UNTRANSCRIBED_PLACEHOLDER_TEXT } from '@core/transcription/domain/Untra
 import type { TranscriptionRequester } from '@core/transcription/domain/TranscriptionRequester';
 import type { TranscriptionResult } from '@core/transcription/domain/TranscriptionResult';
 import type { WordOverlapClamper } from '@core/transcription/services/WordOverlapClamper';
+import { teluguToTenglish } from '@core/transcription/services/teluguToTenglish';
 import type { Telemetry } from '@core/telemetry/domain/Telemetry';
 
 /**
@@ -45,6 +46,7 @@ export class TranscribeAction {
     requester: TranscriptionRequester,
     options?: TranscriberOptions,
     languageCode?: string | null,
+    transliterateToTenglish = false,
   ): Promise<TranscriptionResult> {
     requester.progress.start(this.transcriber.initialPhase);
 
@@ -54,7 +56,15 @@ export class TranscribeAction {
         ...(options ? { options } : {}),
       });
       const regions = transcribed.untranscribedRegions;
-      const document = this.assemble(transcribed.document.getWords(), regions, languageCode ?? null);
+      const effectiveLanguage = (options?.task === 'translate' || transliterateToTenglish)
+        ? 'en'
+        : (languageCode ?? null);
+      const rawWords = transliterateToTenglish
+        ? transcribed.document.getWords().map(
+          (w) => new Word({ text: teluguToTenglish(w.text), time: w.time }),
+        )
+        : transcribed.document.getWords();
+      const document = this.assemble(rawWords, regions, effectiveLanguage);
       if (regions.length > 0) this.reportGaps(regions, preference);
       return { document, untranscribedRegions: regions };
     } catch (err) {

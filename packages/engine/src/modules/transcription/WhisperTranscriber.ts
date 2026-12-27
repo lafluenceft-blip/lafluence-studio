@@ -407,7 +407,7 @@ export class WhisperTranscriber implements Transcriber {
       return_timestamps: 'word' as const,
       max_new_tokens: MAX_NEW_TOKENS_PER_WINDOW,
       language: options?.language ?? null,
-      task: 'transcribe' as const,
+      task: options?.task ?? 'transcribe',
       ...CHUNK_CONFIG[this.model],
       ...(streamer ? { streamer } : {}),
       ...(loopGuard ? { logits_processor: await this.buildProcessorList(loopGuard) } : {}),

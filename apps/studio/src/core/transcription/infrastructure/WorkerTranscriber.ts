@@ -24,6 +24,7 @@ import type { PreprocessingProgressStore } from '@core/preprocessing/store/Prepr
 import type { WaveformMemory } from '@core/audio/domain/WaveformMemory';
 import { WAVEFORM_PEAKS_PER_SECOND } from '@core/audio/domain/WaveformResolution';
 import type { AudioPeakFolder } from '@core/audio/infrastructure/AudioPeakFolder';
+import { normalizeSpeechPcmInPlace } from '@core/transcription/services/normalizeSpeechPcm';
 import type {
   SerializedUntranscribedRegion,
   SerializedWord,
@@ -93,6 +94,7 @@ export class WorkerTranscriber implements ConfigurableTranscriber {
     try {
       const pcm = await this.extractPcm(audio, requester.progress);
       this.rememberWaveformOf(audio, pcm);
+      normalizeSpeechPcmInPlace(pcm);
       return await this.runInference(pcm, requester.progress, request);
     } catch (cause) {
       if (cause instanceof AppError) throw cause;

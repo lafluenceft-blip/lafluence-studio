@@ -22,11 +22,17 @@ interface ModelOption extends SelectFieldOption {
 }
 
 const MODELS: readonly ModelOption[] = [
-  { value: 'tiny',   label: 'Tiny — ~40 MB' },
-  { value: 'base',   label: 'Base — ~75 MB' },
-  { value: 'small',  label: 'Small — ~250 MB' },
-  { value: 'medium', label: 'Medium — ~940 MB' },
+  { value: 'tiny',             label: 'Tiny — ~40 MB (fastest, great for mobile)' },
+  { value: 'base',             label: 'Base — ~75 MB' },
+  { value: 'small',            label: 'Small — ~250 MB' },
+  { value: 'distil-small.en',  label: 'Distil Small (English only) — ~170 MB, CPU' },
+  { value: 'distil-medium.en', label: 'Distil Medium (English only) — ~400 MB, CPU' },
+  { value: 'medium',           label: 'Medium — ~940 MB (best multilingual)' },
 ];
+
+function isDistilModel(model: Model): boolean {
+  return model === 'distil-small.en' || model === 'distil-medium.en';
+}
 
 const TOGGLE_CLS =
   'flex items-center gap-1 text-xs text-fg-muted cursor-pointer self-start bg-transparent border-0 p-0 ' +
@@ -42,6 +48,13 @@ interface AdvancedSectionProps {
 
 export function AdvancedSection({ open, onToggle, preference, onPreferenceChange }: AdvancedSectionProps) {
   const backendHint = BACKENDS.find((o) => o.value === preference.backend)?.hint;
+  const distilSelected = isDistilModel(preference.model);
+  const handleModelChange = (value: string) => {
+    const nextModel = value as Model;
+    // Distil models only ship WASM weights, so automatically switch to CPU.
+    const nextBackend: Backend = isDistilModel(nextModel) ? 'wasm' : preference.backend;
+    onPreferenceChange({ ...preference, model: nextModel, backend: nextBackend });
+  };
   return (
     <div className="flex flex-col gap-2">
       <button
@@ -61,15 +74,19 @@ export function AdvancedSection({ open, onToggle, preference, onPreferenceChange
             value={preference.backend}
             options={BACKENDS}
             onChange={(value) => onPreferenceChange({ ...preference, backend: value as Backend })}
-            hint={backendHint}
+            hint={distilSelected ? 'Distil models run on CPU (WASM) only.' : backendHint}
           />
           <SelectField
             id="td-model"
             label="Model"
             value={preference.model}
             options={MODELS}
-            onChange={(value) => onPreferenceChange({ ...preference, model: value as Model })}
-            hint="Larger models give better accuracy but take longer to download and run."
+            onChange={handleModelChange}
+            hint={
+              distilSelected
+                ? 'Higher accuracy & speed for English videos. Pick a standard model for other languages.'
+                : 'Larger models give better accuracy but take longer to download and run.'
+            }
           />
         </div>
       )}

@@ -11,6 +11,8 @@ const MODEL_LABELS: Record<TranscribeModel, string> = {
   base: 'Base',
   small: 'Small',
   medium: 'Medium',
+  'distil-small.en': 'Distil Small (EN)',
+  'distil-medium.en': 'Distil Medium (EN)',
 };
 
 const BODY = 'text-sm text-fg-secondary leading-normal m-0';

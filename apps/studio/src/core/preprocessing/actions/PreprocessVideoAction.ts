@@ -38,6 +38,8 @@ export interface PreprocessVideoOptions {
   readonly language?: SupportedLanguage;
   /** Captions to take from this file instead of transcribing the audio. */
   readonly subtitleFile?: SubtitleFile;
+  /** Converts Telugu script output into romanized Tenglish (Latin letters). */
+  readonly transliterateToTenglish?: boolean;
 }
 
 /**
@@ -308,7 +310,7 @@ export class PreprocessVideoAction {
   private resolveTranscription(
     videoFile: File,
     preference: TranscribePreference,
-    { transcriber, language, subtitleFile }: PreprocessVideoOptions,
+    { transcriber, language, subtitleFile, transliterateToTenglish }: PreprocessVideoOptions,
     metadata: VideoSourceMetadata | null,
     run: PreprocessingRun,
   ): Promise<Document> {
@@ -320,7 +322,14 @@ export class PreprocessVideoAction {
         language: languageCode,
       }));
     }
-    return this.transcribeVideo(videoFile, preference, run, transcriber, languageCode);
+    return this.transcribeVideo(
+      videoFile,
+      preference,
+      run,
+      transcriber,
+      languageCode,
+      transliterateToTenglish ?? false,
+    );
   }
 
   /**
@@ -333,8 +342,16 @@ export class PreprocessVideoAction {
     run: PreprocessingRun,
     options: TranscriberOptions | undefined,
     languageCode: string | null,
+    transliterateToTenglish: boolean,
   ): Promise<Document> {
-    const transcribed = await this.transcribe.execute(videoFile, preference, run, options, languageCode);
+    const transcribed = await this.transcribe.execute(
+      videoFile,
+      preference,
+      run,
+      options,
+      languageCode,
+      transliterateToTenglish,
+    );
     const regions = transcribed.untranscribedRegions;
     if (regions.length > 0 && run.ownsEditor()) this.untranscribedRegions.publish(regions, preference.model);
     return transcribed.document;

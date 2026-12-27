@@ -2,6 +2,11 @@ import type { Document } from '@modules/document/Document';
 
 export interface TranscriberOptions {
   language?: string;
+  /**
+   * Whisper task mode: `'transcribe'` keeps the spoken language, while
+   * `'translate'` outputs English captions directly from the spoken audio.
+   */
+  task?: 'transcribe' | 'translate';
 }
 
 /**

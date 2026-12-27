@@ -4,6 +4,7 @@ import type { AudioDecoder } from '@tscaps/engine';
 import { WHISPER_SAMPLE_RATE } from '@tscaps/engine/advanced';
 import type { ConfigurableTranscriber } from '@core/transcription/domain/ConfigurableTranscriber';
 import { WorkerTranscriber } from '@core/transcription/infrastructure/WorkerTranscriber';
+import { CloudFallbackTranscriber } from '@core/transcription/infrastructure/CloudFallbackTranscriber';
 import { QueueingTranscriber } from '@core/transcription/infrastructure/QueueingTranscriber';
 import { WordOverlapClamper } from '@core/transcription/services/WordOverlapClamper';
 import { TranscribeAction } from '@core/transcription/actions/TranscribeAction';
@@ -81,8 +82,10 @@ function buildLocalTranscriber(deps: TranscriptionDependencies): ConfigurableTra
   );
   deps.workerErrorMonitor.monitor(worker, 'whisper-worker');
   // One model in one worker transcribes one video at a time; a video
-  // started while another transcribes waits its turn.
-  return new QueueingTranscriber(new WorkerTranscriber(
+  // started while another transcribes waits its turn. Cloud Whisper
+  // (Groq Large v3) runs first for fast, accurate mobile support and
+  // falls back to the local worker if unavailable.
+  const localWorker = new QueueingTranscriber(new WorkerTranscriber(
     worker,
     deps.audioDecoder,
     WHISPER_SAMPLE_RATE,
@@ -98,5 +101,12 @@ function buildLocalTranscriber(deps: TranscriptionDependencies): ConfigurableTra
     deps.audio.services.peakFolder,
     deps.audio.services.waveformExtractor,
   ));
+  return new CloudFallbackTranscriber(
+    localWorker,
+    deps.audioDecoder,
+    WHISPER_SAMPLE_RATE,
+    deps.audio.services.peakFolder,
+    deps.audio.services.waveformExtractor,
+  );
 }
 
